@@ -28,7 +28,7 @@ export const roomSearchSchema = z
   .superRefine((value, ctx) => {
     if (value.startDate && value.endDate && value.endDate <= value.startDate) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["endDate"],
         message: "End date must be after start date.",
       });
@@ -40,7 +40,7 @@ export const roomSearchSchema = z
       value.maxPrice < value.minPrice
     ) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["maxPrice"],
         message: "Max price must be greater than or equal to min price.",
       });
@@ -52,7 +52,7 @@ export const roomSearchSchema = z
       value.maxHotelRooms < value.minHotelRooms
     ) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["maxHotelRooms"],
         message:
           "Maximum hotel room count must be greater than or equal to minimum.",
@@ -69,21 +69,64 @@ export const customerSchema = z.object({
   registrationDate: z.string().min(1, "Registration date is required."),
 });
 
-export const hotelSchema = z.object({
-  hotelId: optionalInt,
-  chainId: z.coerce.number().int().positive(),
-  name: z.string().trim().min(2, "Hotel name is required."),
-  category: z.coerce.number().int().min(1).max(5),
-  address: z.string().trim().min(5, "Address is required."),
-  area: z.string().trim().min(2, "Area is required."),
-  contactEmail: z.email("A valid email is required."),
-  contactPhone: z.string().trim().min(7, "Phone number is required."),
-  managerId: z.preprocess(
-    (value) =>
-      value === "" || value == null || value === "none" ? undefined : Number(value),
-    z.number().int().positive().optional(),
-  ),
-});
+export const hotelSchema = z
+  .object({
+    hotelId: optionalInt,
+    chainId: z.coerce.number().int().positive(),
+    name: z.string().trim().min(2, "Hotel name is required."),
+    category: z.coerce.number().int().min(1).max(5),
+    address: z.string().trim().min(5, "Address is required."),
+    area: z.string().trim().min(2, "Area is required."),
+    contactEmail: z.email("A valid email is required."),
+    contactPhone: z.string().trim().min(7, "Phone number is required."),
+    managerId: z.preprocess(
+      (value) =>
+        value === "" || value == null || value === "none"
+          ? undefined
+          : Number(value),
+      z.number().int().positive().optional(),
+    ),
+    managerFullName: z.string().trim().optional().default(""),
+    managerAddress: z.string().trim().optional().default(""),
+    managerSsnSin: z.string().trim().optional().default(""),
+  })
+  .superRefine((value, ctx) => {
+    if (value.hotelId) {
+      if (!value.managerId) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["managerId"],
+          message: "A manager must be assigned to every hotel.",
+        });
+      }
+
+      return;
+    }
+
+    if (value.managerFullName.length < 2) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["managerFullName"],
+        message: "Manager name is required when creating a hotel.",
+      });
+    }
+
+    if (value.managerAddress.length < 5) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["managerAddress"],
+        message: "Manager address is required when creating a hotel.",
+      });
+    }
+
+    if (value.managerSsnSin.length < 3) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["managerSsnSin"],
+        message: "Manager SSN or SIN is required when creating a hotel.",
+      });
+    }
+  });
 
 export const roomSchema = z.object({
   roomId: optionalInt,
@@ -122,7 +165,7 @@ export const bookingSchema = z
   .superRefine((value, ctx) => {
     if (value.endDate <= value.startDate) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["endDate"],
         message: "End date must be after start date.",
       });
@@ -142,7 +185,7 @@ export const rentingSchema = z
   .superRefine((value, ctx) => {
     if (value.checkoutDate <= value.checkinDate) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["checkoutDate"],
         message: "Checkout date must be after check-in date.",
       });

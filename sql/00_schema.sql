@@ -8,7 +8,8 @@ CREATE TABLE hotel_chain (
     contact_email VARCHAR(255) NOT NULL UNIQUE,
     contact_phone VARCHAR(30) NOT NULL,
     CHECK (position('@' IN contact_email) > 1)
-);
+); 
+-- Identical
 
 CREATE TABLE hotel (
     hotel_id SERIAL PRIMARY KEY,
@@ -37,6 +38,8 @@ CREATE TABLE room (
     UNIQUE (hotel_id, room_number)
 );
 
+
+-- Not a part of the original schema
 CREATE TABLE amenity (
     amenity_id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE
@@ -86,6 +89,8 @@ CREATE TABLE booking (
     customer_id INT NOT NULL REFERENCES customer(customer_id) ON DELETE CASCADE,
     room_id INT NOT NULL REFERENCES room(room_id) ON DELETE CASCADE,
     hotel_id INT NOT NULL REFERENCES hotel(hotel_id) ON DELETE CASCADE,
+
+    -- Integrity Constaints
     CHECK (end_date > start_date),
     CHECK (status IN ('ACTIVE', 'CANCELLED', 'CONVERTED', 'COMPLETED'))
 );
@@ -100,6 +105,8 @@ CREATE TABLE renting (
     room_id INT NOT NULL REFERENCES room(room_id) ON DELETE CASCADE,
     hotel_id INT NOT NULL REFERENCES hotel(hotel_id) ON DELETE CASCADE,
     employee_id INT NOT NULL REFERENCES employee(employee_id) ON DELETE CASCADE,
+
+    -- Integrity Constraints
     CHECK (checkout_date > checkin_date),
     CHECK (status IN ('ONGOING', 'COMPLETED'))
 );
@@ -125,6 +132,7 @@ CREATE TABLE booking_archive (
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
     archived_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    -- No references for archives
 );
 
 CREATE TABLE renting_archive (

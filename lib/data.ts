@@ -17,7 +17,9 @@ import type {
   SearchRoomResult,
 } from "@/types/hotel";
 
-function toOptions(rows: { value: string | number; label: string }[]): Option[] {
+function toOptions(
+  rows: { value: string | number; label: string }[],
+): Option[] {
   return rows.map((row) => ({
     value: String(row.value),
     label: row.label,
@@ -294,11 +296,15 @@ export async function searchAvailableRooms(
   }
 
   if (parsed.minHotelRooms != null) {
-    conditions.push(`hotel_room_counts.total_rooms >= ${push(parsed.minHotelRooms)}`);
+    conditions.push(
+      `hotel_room_counts.total_rooms >= ${push(parsed.minHotelRooms)}`,
+    );
   }
 
   if (parsed.maxHotelRooms != null) {
-    conditions.push(`hotel_room_counts.total_rooms <= ${push(parsed.maxHotelRooms)}`);
+    conditions.push(
+      `hotel_room_counts.total_rooms <= ${push(parsed.maxHotelRooms)}`,
+    );
   }
 
   if (parsed.startDate && parsed.endDate) {

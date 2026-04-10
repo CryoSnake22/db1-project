@@ -1,457 +1,1347 @@
-INSERT INTO role (role_name)
-VALUES
-    ('Manager'),
-    ('Front Desk'),
-    ('Housekeeping'),
-    ('Concierge')
-ON CONFLICT (role_name) DO NOTHING;
+-- Seed data for e-Hotels database
+-- Generated from generate_seed.js
 
-INSERT INTO amenity (name)
-VALUES
-    ('Wi-Fi'),
-    ('TV'),
-    ('Air Conditioning'),
-    ('Mini Fridge'),
-    ('Balcony'),
-    ('Kitchenette')
-ON CONFLICT (name) DO NOTHING;
+BEGIN;
 
-DO $$
-DECLARE
-    chain_names TEXT[] := ARRAY[
-        'Northern Stay',
-        'Maple Crown',
-        'Blue Harbor Hotels',
-        'Summit Suites',
-        'Urban Haven'
-    ];
-    chain_hq TEXT[] := ARRAY[
-        '100 Wellington St, Ottawa, ON',
-        '250 Bay St, Toronto, ON',
-        '890 Water St, Vancouver, BC',
-        '12 Mountain Rd, Denver, CO',
-        '77 Park Ave, New York, NY'
-    ];
-    chain_emails TEXT[] := ARRAY[
-        'contact@northernstay.com',
-        'contact@maplecrown.com',
-        'contact@blueharbor.com',
-        'contact@summitsuites.com',
-        'contact@urbanhaven.com'
-    ];
-    chain_phones TEXT[] := ARRAY[
-        '+1-613-555-0100',
-        '+1-416-555-0100',
-        '+1-604-555-0100',
-        '+1-303-555-0100',
-        '+1-212-555-0100'
-    ];
-    areas TEXT[] := ARRAY[
-        'Ottawa, ON',
-        'Toronto, ON',
-        'Montreal, QC',
-        'Vancouver, BC',
-        'Calgary, AB',
-        'Halifax, NS',
-        'New York, NY',
-        'Boston, MA',
-        'Chicago, IL',
-        'Seattle, WA',
-        'Miami, FL',
-        'Denver, CO',
-        'San Francisco, CA',
-        'Los Angeles, CA',
-        'Quebec City, QC',
-        'Washington, DC'
-    ];
-    categories INT[] := ARRAY[3, 4, 5, 2, 4, 1, 5, 3];
-    chain_idx INT;
-    hotel_idx INT;
-    room_idx INT;
-    chain_id_value INT;
-    hotel_id_value INT;
-    manager_employee_id INT;
-    employee_id_value INT;
-    amenity_name TEXT;
-    current_area TEXT;
-BEGIN
-    FOR chain_idx IN 1..array_length(chain_names, 1) LOOP
-        INSERT INTO hotel_chain (name, hq_address, contact_email, contact_phone)
-        VALUES (
-            chain_names[chain_idx],
-            chain_hq[chain_idx],
-            chain_emails[chain_idx],
-            chain_phones[chain_idx]
-        )
-        RETURNING chain_id INTO chain_id_value;
+-- Roles
+INSERT INTO role (role_name) VALUES ('Manager');
+INSERT INTO role (role_name) VALUES ('Front Desk');
+INSERT INTO role (role_name) VALUES ('Housekeeping');
+INSERT INTO role (role_name) VALUES ('Concierge');
 
-        FOR hotel_idx IN 1..8 LOOP
-            current_area := areas[((chain_idx - 1) * 2 + hotel_idx - 1) % array_length(areas, 1) + 1];
+-- Amenities
+INSERT INTO amenity (name) VALUES ('Wi-Fi');
+INSERT INTO amenity (name) VALUES ('TV');
+INSERT INTO amenity (name) VALUES ('Air Conditioning');
+INSERT INTO amenity (name) VALUES ('Mini Fridge');
+INSERT INTO amenity (name) VALUES ('Balcony');
+INSERT INTO amenity (name) VALUES ('Kitchenette');
 
-            INSERT INTO hotel (
-                chain_id,
-                name,
-                category,
-                address,
-                area,
-                contact_email,
-                contact_phone
-            )
-            VALUES (
-                chain_id_value,
-                chain_names[chain_idx] || ' ' || split_part(current_area, ',', 1),
-                categories[hotel_idx],
-                (1000 + chain_idx * 100 + hotel_idx) || ' Main St, ' || current_area,
-                current_area,
-                lower(replace(chain_names[chain_idx], ' ', '')) || hotel_idx || '@hotels.example',
-                '+1-555-' || lpad((chain_idx * 100 + hotel_idx)::TEXT, 4, '0')
-            )
-            RETURNING hotel_id INTO hotel_id_value;
+-- Hotel Chains
+INSERT INTO hotel_chain (name, hq_address, contact_email, contact_phone) VALUES ('Northern Stay', '100 Wellington St, Ottawa, ON', 'contact@northernstay.com', '+1-613-555-0100');
+INSERT INTO hotel_chain (name, hq_address, contact_email, contact_phone) VALUES ('Maple Crown', '250 Bay St, Toronto, ON', 'contact@maplecrown.com', '+1-416-555-0100');
+INSERT INTO hotel_chain (name, hq_address, contact_email, contact_phone) VALUES ('Blue Harbor Hotels', '890 Water St, Vancouver, BC', 'contact@blueharbor.com', '+1-604-555-0100');
+INSERT INTO hotel_chain (name, hq_address, contact_email, contact_phone) VALUES ('Summit Suites', '12 Mountain Rd, Denver, CO', 'contact@summitsuites.com', '+1-303-555-0100');
+INSERT INTO hotel_chain (name, hq_address, contact_email, contact_phone) VALUES ('Urban Haven', '77 Park Ave, New York, NY', 'contact@urbanhaven.com', '+1-212-555-0100');
 
-            INSERT INTO employee (hotel_id, full_name, address, ssn_sin)
-            VALUES (
-                hotel_id_value,
-                split_part(chain_names[chain_idx], ' ', 1) || ' Manager ' || hotel_idx,
-                'Residence ' || hotel_idx || ', ' || current_area,
-                'MAN-' || chain_idx || '-' || hotel_idx
-            )
-            RETURNING employee_id INTO manager_employee_id;
+-- Hotels (40 total: 8 per chain)
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (1, 'Northern Stay Ottawa', 3, '1101 Main St, Ottawa, ON', 'Ottawa, ON', 'northernstay1@hotels.example', '+1-555-0101');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (1, 'Northern Stay Toronto', 4, '1102 Main St, Toronto, ON', 'Toronto, ON', 'northernstay2@hotels.example', '+1-555-0102');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (1, 'Northern Stay Montreal', 5, '1103 Main St, Montreal, QC', 'Montreal, QC', 'northernstay3@hotels.example', '+1-555-0103');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (1, 'Northern Stay Vancouver', 2, '1104 Main St, Vancouver, BC', 'Vancouver, BC', 'northernstay4@hotels.example', '+1-555-0104');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (1, 'Northern Stay Calgary', 4, '1105 Main St, Calgary, AB', 'Calgary, AB', 'northernstay5@hotels.example', '+1-555-0105');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (1, 'Northern Stay Halifax', 1, '1106 Main St, Halifax, NS', 'Halifax, NS', 'northernstay6@hotels.example', '+1-555-0106');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (1, 'Northern Stay New York', 5, '1107 Main St, New York, NY', 'New York, NY', 'northernstay7@hotels.example', '+1-555-0107');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (1, 'Northern Stay Boston', 3, '1108 Main St, Boston, MA', 'Boston, MA', 'northernstay8@hotels.example', '+1-555-0108');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (2, 'Maple Crown Montreal', 3, '1201 Main St, Montreal, QC', 'Montreal, QC', 'maplecrown1@hotels.example', '+1-555-0201');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (2, 'Maple Crown Vancouver', 4, '1202 Main St, Vancouver, BC', 'Vancouver, BC', 'maplecrown2@hotels.example', '+1-555-0202');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (2, 'Maple Crown Calgary', 5, '1203 Main St, Calgary, AB', 'Calgary, AB', 'maplecrown3@hotels.example', '+1-555-0203');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (2, 'Maple Crown Halifax', 2, '1204 Main St, Halifax, NS', 'Halifax, NS', 'maplecrown4@hotels.example', '+1-555-0204');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (2, 'Maple Crown New York', 4, '1205 Main St, New York, NY', 'New York, NY', 'maplecrown5@hotels.example', '+1-555-0205');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (2, 'Maple Crown Boston', 1, '1206 Main St, Boston, MA', 'Boston, MA', 'maplecrown6@hotels.example', '+1-555-0206');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (2, 'Maple Crown Chicago', 5, '1207 Main St, Chicago, IL', 'Chicago, IL', 'maplecrown7@hotels.example', '+1-555-0207');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (2, 'Maple Crown Seattle', 3, '1208 Main St, Seattle, WA', 'Seattle, WA', 'maplecrown8@hotels.example', '+1-555-0208');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (3, 'Blue Harbor Hotels Calgary', 3, '1301 Main St, Calgary, AB', 'Calgary, AB', 'blueharborhotels1@hotels.example', '+1-555-0301');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (3, 'Blue Harbor Hotels Halifax', 4, '1302 Main St, Halifax, NS', 'Halifax, NS', 'blueharborhotels2@hotels.example', '+1-555-0302');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (3, 'Blue Harbor Hotels New York', 5, '1303 Main St, New York, NY', 'New York, NY', 'blueharborhotels3@hotels.example', '+1-555-0303');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (3, 'Blue Harbor Hotels Boston', 2, '1304 Main St, Boston, MA', 'Boston, MA', 'blueharborhotels4@hotels.example', '+1-555-0304');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (3, 'Blue Harbor Hotels Chicago', 4, '1305 Main St, Chicago, IL', 'Chicago, IL', 'blueharborhotels5@hotels.example', '+1-555-0305');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (3, 'Blue Harbor Hotels Seattle', 1, '1306 Main St, Seattle, WA', 'Seattle, WA', 'blueharborhotels6@hotels.example', '+1-555-0306');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (3, 'Blue Harbor Hotels Miami', 5, '1307 Main St, Miami, FL', 'Miami, FL', 'blueharborhotels7@hotels.example', '+1-555-0307');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (3, 'Blue Harbor Hotels Denver', 3, '1308 Main St, Denver, CO', 'Denver, CO', 'blueharborhotels8@hotels.example', '+1-555-0308');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (4, 'Summit Suites New York', 3, '1401 Main St, New York, NY', 'New York, NY', 'summitsuites1@hotels.example', '+1-555-0401');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (4, 'Summit Suites Boston', 4, '1402 Main St, Boston, MA', 'Boston, MA', 'summitsuites2@hotels.example', '+1-555-0402');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (4, 'Summit Suites Chicago', 5, '1403 Main St, Chicago, IL', 'Chicago, IL', 'summitsuites3@hotels.example', '+1-555-0403');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (4, 'Summit Suites Seattle', 2, '1404 Main St, Seattle, WA', 'Seattle, WA', 'summitsuites4@hotels.example', '+1-555-0404');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (4, 'Summit Suites Miami', 4, '1405 Main St, Miami, FL', 'Miami, FL', 'summitsuites5@hotels.example', '+1-555-0405');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (4, 'Summit Suites Denver', 1, '1406 Main St, Denver, CO', 'Denver, CO', 'summitsuites6@hotels.example', '+1-555-0406');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (4, 'Summit Suites San Francisco', 5, '1407 Main St, San Francisco, CA', 'San Francisco, CA', 'summitsuites7@hotels.example', '+1-555-0407');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (4, 'Summit Suites Los Angeles', 3, '1408 Main St, Los Angeles, CA', 'Los Angeles, CA', 'summitsuites8@hotels.example', '+1-555-0408');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (5, 'Urban Haven Chicago', 3, '1501 Main St, Chicago, IL', 'Chicago, IL', 'urbanhaven1@hotels.example', '+1-555-0501');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (5, 'Urban Haven Seattle', 4, '1502 Main St, Seattle, WA', 'Seattle, WA', 'urbanhaven2@hotels.example', '+1-555-0502');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (5, 'Urban Haven Miami', 5, '1503 Main St, Miami, FL', 'Miami, FL', 'urbanhaven3@hotels.example', '+1-555-0503');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (5, 'Urban Haven Denver', 2, '1504 Main St, Denver, CO', 'Denver, CO', 'urbanhaven4@hotels.example', '+1-555-0504');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (5, 'Urban Haven San Francisco', 4, '1505 Main St, San Francisco, CA', 'San Francisco, CA', 'urbanhaven5@hotels.example', '+1-555-0505');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (5, 'Urban Haven Los Angeles', 1, '1506 Main St, Los Angeles, CA', 'Los Angeles, CA', 'urbanhaven6@hotels.example', '+1-555-0506');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (5, 'Urban Haven Quebec City', 5, '1507 Main St, Quebec City, QC', 'Quebec City, QC', 'urbanhaven7@hotels.example', '+1-555-0507');
+INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (5, 'Urban Haven Washington', 3, '1508 Main St, Washington, DC', 'Washington, DC', 'urbanhaven8@hotels.example', '+1-555-0508');
 
-            INSERT INTO employee_role (employee_id, role_id)
-            SELECT manager_employee_id, role_id
-            FROM role
-            WHERE role_name = 'Manager';
+-- Employees (3 per hotel: manager, front desk, concierge)
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (1, 'Northern Manager 1', 'Residence 1, Ottawa, ON', 'MAN-1-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (1, 'Northern Front Desk 1', 'Residence FD 1, Ottawa, ON', 'FD-1-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (1, 'Northern Concierge 1', 'Residence CG 1, Ottawa, ON', 'CG-1-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (2, 'Northern Manager 2', 'Residence 2, Toronto, ON', 'MAN-1-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (2, 'Northern Front Desk 2', 'Residence FD 2, Toronto, ON', 'FD-1-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (2, 'Northern Concierge 2', 'Residence CG 2, Toronto, ON', 'CG-1-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (3, 'Northern Manager 3', 'Residence 3, Montreal, QC', 'MAN-1-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (3, 'Northern Front Desk 3', 'Residence FD 3, Montreal, QC', 'FD-1-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (3, 'Northern Concierge 3', 'Residence CG 3, Montreal, QC', 'CG-1-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (4, 'Northern Manager 4', 'Residence 4, Vancouver, BC', 'MAN-1-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (4, 'Northern Front Desk 4', 'Residence FD 4, Vancouver, BC', 'FD-1-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (4, 'Northern Concierge 4', 'Residence CG 4, Vancouver, BC', 'CG-1-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (5, 'Northern Manager 5', 'Residence 5, Calgary, AB', 'MAN-1-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (5, 'Northern Front Desk 5', 'Residence FD 5, Calgary, AB', 'FD-1-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (5, 'Northern Concierge 5', 'Residence CG 5, Calgary, AB', 'CG-1-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (6, 'Northern Manager 6', 'Residence 6, Halifax, NS', 'MAN-1-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (6, 'Northern Front Desk 6', 'Residence FD 6, Halifax, NS', 'FD-1-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (6, 'Northern Concierge 6', 'Residence CG 6, Halifax, NS', 'CG-1-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (7, 'Northern Manager 7', 'Residence 7, New York, NY', 'MAN-1-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (7, 'Northern Front Desk 7', 'Residence FD 7, New York, NY', 'FD-1-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (7, 'Northern Concierge 7', 'Residence CG 7, New York, NY', 'CG-1-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (8, 'Northern Manager 8', 'Residence 8, Boston, MA', 'MAN-1-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (8, 'Northern Front Desk 8', 'Residence FD 8, Boston, MA', 'FD-1-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (8, 'Northern Concierge 8', 'Residence CG 8, Boston, MA', 'CG-1-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (9, 'Maple Manager 1', 'Residence 1, Montreal, QC', 'MAN-2-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (9, 'Maple Front Desk 1', 'Residence FD 1, Montreal, QC', 'FD-2-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (9, 'Maple Concierge 1', 'Residence CG 1, Montreal, QC', 'CG-2-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (10, 'Maple Manager 2', 'Residence 2, Vancouver, BC', 'MAN-2-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (10, 'Maple Front Desk 2', 'Residence FD 2, Vancouver, BC', 'FD-2-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (10, 'Maple Concierge 2', 'Residence CG 2, Vancouver, BC', 'CG-2-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (11, 'Maple Manager 3', 'Residence 3, Calgary, AB', 'MAN-2-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (11, 'Maple Front Desk 3', 'Residence FD 3, Calgary, AB', 'FD-2-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (11, 'Maple Concierge 3', 'Residence CG 3, Calgary, AB', 'CG-2-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (12, 'Maple Manager 4', 'Residence 4, Halifax, NS', 'MAN-2-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (12, 'Maple Front Desk 4', 'Residence FD 4, Halifax, NS', 'FD-2-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (12, 'Maple Concierge 4', 'Residence CG 4, Halifax, NS', 'CG-2-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (13, 'Maple Manager 5', 'Residence 5, New York, NY', 'MAN-2-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (13, 'Maple Front Desk 5', 'Residence FD 5, New York, NY', 'FD-2-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (13, 'Maple Concierge 5', 'Residence CG 5, New York, NY', 'CG-2-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (14, 'Maple Manager 6', 'Residence 6, Boston, MA', 'MAN-2-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (14, 'Maple Front Desk 6', 'Residence FD 6, Boston, MA', 'FD-2-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (14, 'Maple Concierge 6', 'Residence CG 6, Boston, MA', 'CG-2-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (15, 'Maple Manager 7', 'Residence 7, Chicago, IL', 'MAN-2-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (15, 'Maple Front Desk 7', 'Residence FD 7, Chicago, IL', 'FD-2-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (15, 'Maple Concierge 7', 'Residence CG 7, Chicago, IL', 'CG-2-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (16, 'Maple Manager 8', 'Residence 8, Seattle, WA', 'MAN-2-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (16, 'Maple Front Desk 8', 'Residence FD 8, Seattle, WA', 'FD-2-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (16, 'Maple Concierge 8', 'Residence CG 8, Seattle, WA', 'CG-2-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (17, 'Blue Manager 1', 'Residence 1, Calgary, AB', 'MAN-3-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (17, 'Blue Front Desk 1', 'Residence FD 1, Calgary, AB', 'FD-3-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (17, 'Blue Concierge 1', 'Residence CG 1, Calgary, AB', 'CG-3-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (18, 'Blue Manager 2', 'Residence 2, Halifax, NS', 'MAN-3-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (18, 'Blue Front Desk 2', 'Residence FD 2, Halifax, NS', 'FD-3-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (18, 'Blue Concierge 2', 'Residence CG 2, Halifax, NS', 'CG-3-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (19, 'Blue Manager 3', 'Residence 3, New York, NY', 'MAN-3-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (19, 'Blue Front Desk 3', 'Residence FD 3, New York, NY', 'FD-3-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (19, 'Blue Concierge 3', 'Residence CG 3, New York, NY', 'CG-3-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (20, 'Blue Manager 4', 'Residence 4, Boston, MA', 'MAN-3-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (20, 'Blue Front Desk 4', 'Residence FD 4, Boston, MA', 'FD-3-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (20, 'Blue Concierge 4', 'Residence CG 4, Boston, MA', 'CG-3-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (21, 'Blue Manager 5', 'Residence 5, Chicago, IL', 'MAN-3-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (21, 'Blue Front Desk 5', 'Residence FD 5, Chicago, IL', 'FD-3-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (21, 'Blue Concierge 5', 'Residence CG 5, Chicago, IL', 'CG-3-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (22, 'Blue Manager 6', 'Residence 6, Seattle, WA', 'MAN-3-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (22, 'Blue Front Desk 6', 'Residence FD 6, Seattle, WA', 'FD-3-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (22, 'Blue Concierge 6', 'Residence CG 6, Seattle, WA', 'CG-3-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (23, 'Blue Manager 7', 'Residence 7, Miami, FL', 'MAN-3-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (23, 'Blue Front Desk 7', 'Residence FD 7, Miami, FL', 'FD-3-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (23, 'Blue Concierge 7', 'Residence CG 7, Miami, FL', 'CG-3-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (24, 'Blue Manager 8', 'Residence 8, Denver, CO', 'MAN-3-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (24, 'Blue Front Desk 8', 'Residence FD 8, Denver, CO', 'FD-3-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (24, 'Blue Concierge 8', 'Residence CG 8, Denver, CO', 'CG-3-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (25, 'Summit Manager 1', 'Residence 1, New York, NY', 'MAN-4-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (25, 'Summit Front Desk 1', 'Residence FD 1, New York, NY', 'FD-4-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (25, 'Summit Concierge 1', 'Residence CG 1, New York, NY', 'CG-4-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (26, 'Summit Manager 2', 'Residence 2, Boston, MA', 'MAN-4-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (26, 'Summit Front Desk 2', 'Residence FD 2, Boston, MA', 'FD-4-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (26, 'Summit Concierge 2', 'Residence CG 2, Boston, MA', 'CG-4-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (27, 'Summit Manager 3', 'Residence 3, Chicago, IL', 'MAN-4-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (27, 'Summit Front Desk 3', 'Residence FD 3, Chicago, IL', 'FD-4-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (27, 'Summit Concierge 3', 'Residence CG 3, Chicago, IL', 'CG-4-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (28, 'Summit Manager 4', 'Residence 4, Seattle, WA', 'MAN-4-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (28, 'Summit Front Desk 4', 'Residence FD 4, Seattle, WA', 'FD-4-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (28, 'Summit Concierge 4', 'Residence CG 4, Seattle, WA', 'CG-4-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (29, 'Summit Manager 5', 'Residence 5, Miami, FL', 'MAN-4-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (29, 'Summit Front Desk 5', 'Residence FD 5, Miami, FL', 'FD-4-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (29, 'Summit Concierge 5', 'Residence CG 5, Miami, FL', 'CG-4-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (30, 'Summit Manager 6', 'Residence 6, Denver, CO', 'MAN-4-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (30, 'Summit Front Desk 6', 'Residence FD 6, Denver, CO', 'FD-4-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (30, 'Summit Concierge 6', 'Residence CG 6, Denver, CO', 'CG-4-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (31, 'Summit Manager 7', 'Residence 7, San Francisco, CA', 'MAN-4-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (31, 'Summit Front Desk 7', 'Residence FD 7, San Francisco, CA', 'FD-4-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (31, 'Summit Concierge 7', 'Residence CG 7, San Francisco, CA', 'CG-4-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (32, 'Summit Manager 8', 'Residence 8, Los Angeles, CA', 'MAN-4-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (32, 'Summit Front Desk 8', 'Residence FD 8, Los Angeles, CA', 'FD-4-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (32, 'Summit Concierge 8', 'Residence CG 8, Los Angeles, CA', 'CG-4-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (33, 'Urban Manager 1', 'Residence 1, Chicago, IL', 'MAN-5-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (33, 'Urban Front Desk 1', 'Residence FD 1, Chicago, IL', 'FD-5-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (33, 'Urban Concierge 1', 'Residence CG 1, Chicago, IL', 'CG-5-1');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (34, 'Urban Manager 2', 'Residence 2, Seattle, WA', 'MAN-5-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (34, 'Urban Front Desk 2', 'Residence FD 2, Seattle, WA', 'FD-5-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (34, 'Urban Concierge 2', 'Residence CG 2, Seattle, WA', 'CG-5-2');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (35, 'Urban Manager 3', 'Residence 3, Miami, FL', 'MAN-5-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (35, 'Urban Front Desk 3', 'Residence FD 3, Miami, FL', 'FD-5-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (35, 'Urban Concierge 3', 'Residence CG 3, Miami, FL', 'CG-5-3');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (36, 'Urban Manager 4', 'Residence 4, Denver, CO', 'MAN-5-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (36, 'Urban Front Desk 4', 'Residence FD 4, Denver, CO', 'FD-5-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (36, 'Urban Concierge 4', 'Residence CG 4, Denver, CO', 'CG-5-4');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (37, 'Urban Manager 5', 'Residence 5, San Francisco, CA', 'MAN-5-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (37, 'Urban Front Desk 5', 'Residence FD 5, San Francisco, CA', 'FD-5-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (37, 'Urban Concierge 5', 'Residence CG 5, San Francisco, CA', 'CG-5-5');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (38, 'Urban Manager 6', 'Residence 6, Los Angeles, CA', 'MAN-5-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (38, 'Urban Front Desk 6', 'Residence FD 6, Los Angeles, CA', 'FD-5-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (38, 'Urban Concierge 6', 'Residence CG 6, Los Angeles, CA', 'CG-5-6');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (39, 'Urban Manager 7', 'Residence 7, Quebec City, QC', 'MAN-5-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (39, 'Urban Front Desk 7', 'Residence FD 7, Quebec City, QC', 'FD-5-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (39, 'Urban Concierge 7', 'Residence CG 7, Quebec City, QC', 'CG-5-7');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (40, 'Urban Manager 8', 'Residence 8, Washington, DC', 'MAN-5-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (40, 'Urban Front Desk 8', 'Residence FD 8, Washington, DC', 'FD-5-8');
+INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (40, 'Urban Concierge 8', 'Residence CG 8, Washington, DC', 'CG-5-8');
 
-            INSERT INTO employee (hotel_id, full_name, address, ssn_sin)
-            VALUES (
-                hotel_id_value,
-                split_part(chain_names[chain_idx], ' ', 1) || ' Front Desk ' || hotel_idx,
-                'Residence FD ' || hotel_idx || ', ' || current_area,
-                'FD-' || chain_idx || '-' || hotel_idx
-            )
-            RETURNING employee_id INTO employee_id_value;
+-- Employee Roles
+INSERT INTO employee_role (employee_id, role_id) VALUES (1, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (2, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (3, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (3, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (4, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (5, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (6, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (6, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (7, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (8, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (9, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (9, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (10, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (11, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (12, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (12, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (13, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (14, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (15, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (15, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (16, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (17, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (18, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (18, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (19, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (20, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (21, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (21, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (22, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (23, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (24, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (24, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (25, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (26, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (27, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (27, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (28, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (29, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (30, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (30, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (31, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (32, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (33, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (33, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (34, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (35, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (36, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (36, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (37, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (38, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (39, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (39, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (40, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (41, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (42, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (42, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (43, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (44, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (45, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (45, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (46, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (47, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (48, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (48, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (49, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (50, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (51, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (51, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (52, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (53, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (54, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (54, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (55, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (56, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (57, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (57, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (58, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (59, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (60, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (60, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (61, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (62, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (63, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (63, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (64, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (65, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (66, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (66, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (67, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (68, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (69, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (69, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (70, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (71, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (72, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (72, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (73, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (74, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (75, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (75, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (76, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (77, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (78, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (78, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (79, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (80, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (81, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (81, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (82, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (83, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (84, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (84, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (85, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (86, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (87, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (87, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (88, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (89, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (90, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (90, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (91, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (92, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (93, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (93, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (94, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (95, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (96, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (96, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (97, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (98, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (99, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (99, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (100, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (101, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (102, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (102, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (103, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (104, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (105, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (105, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (106, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (107, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (108, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (108, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (109, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (110, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (111, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (111, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (112, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (113, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (114, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (114, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (115, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (116, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (117, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (117, 4);
+INSERT INTO employee_role (employee_id, role_id) VALUES (118, 1);
+INSERT INTO employee_role (employee_id, role_id) VALUES (119, 2);
+INSERT INTO employee_role (employee_id, role_id) VALUES (120, 3);
+INSERT INTO employee_role (employee_id, role_id) VALUES (120, 4);
 
-            INSERT INTO employee_role (employee_id, role_id)
-            SELECT employee_id_value, role_id
-            FROM role
-            WHERE role_name = 'Front Desk';
+-- Assign managers to hotels
+UPDATE hotel SET manager_id = 1 WHERE hotel_id = 1;
+UPDATE hotel SET manager_id = 4 WHERE hotel_id = 2;
+UPDATE hotel SET manager_id = 7 WHERE hotel_id = 3;
+UPDATE hotel SET manager_id = 10 WHERE hotel_id = 4;
+UPDATE hotel SET manager_id = 13 WHERE hotel_id = 5;
+UPDATE hotel SET manager_id = 16 WHERE hotel_id = 6;
+UPDATE hotel SET manager_id = 19 WHERE hotel_id = 7;
+UPDATE hotel SET manager_id = 22 WHERE hotel_id = 8;
+UPDATE hotel SET manager_id = 25 WHERE hotel_id = 9;
+UPDATE hotel SET manager_id = 28 WHERE hotel_id = 10;
+UPDATE hotel SET manager_id = 31 WHERE hotel_id = 11;
+UPDATE hotel SET manager_id = 34 WHERE hotel_id = 12;
+UPDATE hotel SET manager_id = 37 WHERE hotel_id = 13;
+UPDATE hotel SET manager_id = 40 WHERE hotel_id = 14;
+UPDATE hotel SET manager_id = 43 WHERE hotel_id = 15;
+UPDATE hotel SET manager_id = 46 WHERE hotel_id = 16;
+UPDATE hotel SET manager_id = 49 WHERE hotel_id = 17;
+UPDATE hotel SET manager_id = 52 WHERE hotel_id = 18;
+UPDATE hotel SET manager_id = 55 WHERE hotel_id = 19;
+UPDATE hotel SET manager_id = 58 WHERE hotel_id = 20;
+UPDATE hotel SET manager_id = 61 WHERE hotel_id = 21;
+UPDATE hotel SET manager_id = 64 WHERE hotel_id = 22;
+UPDATE hotel SET manager_id = 67 WHERE hotel_id = 23;
+UPDATE hotel SET manager_id = 70 WHERE hotel_id = 24;
+UPDATE hotel SET manager_id = 73 WHERE hotel_id = 25;
+UPDATE hotel SET manager_id = 76 WHERE hotel_id = 26;
+UPDATE hotel SET manager_id = 79 WHERE hotel_id = 27;
+UPDATE hotel SET manager_id = 82 WHERE hotel_id = 28;
+UPDATE hotel SET manager_id = 85 WHERE hotel_id = 29;
+UPDATE hotel SET manager_id = 88 WHERE hotel_id = 30;
+UPDATE hotel SET manager_id = 91 WHERE hotel_id = 31;
+UPDATE hotel SET manager_id = 94 WHERE hotel_id = 32;
+UPDATE hotel SET manager_id = 97 WHERE hotel_id = 33;
+UPDATE hotel SET manager_id = 100 WHERE hotel_id = 34;
+UPDATE hotel SET manager_id = 103 WHERE hotel_id = 35;
+UPDATE hotel SET manager_id = 106 WHERE hotel_id = 36;
+UPDATE hotel SET manager_id = 109 WHERE hotel_id = 37;
+UPDATE hotel SET manager_id = 112 WHERE hotel_id = 38;
+UPDATE hotel SET manager_id = 115 WHERE hotel_id = 39;
+UPDATE hotel SET manager_id = 118 WHERE hotel_id = 40;
 
-            INSERT INTO employee (hotel_id, full_name, address, ssn_sin)
-            VALUES (
-                hotel_id_value,
-                split_part(chain_names[chain_idx], ' ', 1) || ' Concierge ' || hotel_idx,
-                'Residence CG ' || hotel_idx || ', ' || current_area,
-                'CG-' || chain_idx || '-' || hotel_idx
-            )
-            RETURNING employee_id INTO employee_id_value;
+-- Rooms (5 per hotel, 200 total)
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (1, '101', 1, 141.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (1, '102', 2, 159.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (1, '103', 3, 177.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (1, '104', 4, 195.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (1, '105', 5, 213.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (2, '101', 1, 149.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (2, '102', 2, 167.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (2, '103', 3, 185.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (2, '104', 4, 203.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (2, '105', 5, 221.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (3, '101', 1, 157.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (3, '102', 2, 175.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (3, '103', 3, 193.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (3, '104', 4, 211.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (3, '105', 5, 229.00, FALSE, FALSE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (4, '101', 1, 165.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (4, '102', 2, 183.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (4, '103', 3, 201.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (4, '104', 4, 219.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (4, '105', 5, 237.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (5, '101', 1, 173.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (5, '102', 2, 191.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (5, '103', 3, 209.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (5, '104', 4, 227.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (5, '105', 5, 245.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (6, '101', 1, 181.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (6, '102', 2, 199.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (6, '103', 3, 217.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (6, '104', 4, 235.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (6, '105', 5, 253.00, TRUE, FALSE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (7, '101', 1, 189.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (7, '102', 2, 207.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (7, '103', 3, 225.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (7, '104', 4, 243.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (7, '105', 5, 261.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (8, '101', 1, 197.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (8, '102', 2, 215.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (8, '103', 3, 233.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (8, '104', 4, 251.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (8, '105', 5, 269.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (9, '101', 1, 161.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (9, '102', 2, 179.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (9, '103', 3, 197.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (9, '104', 4, 215.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (9, '105', 5, 233.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (10, '101', 1, 169.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (10, '102', 2, 187.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (10, '103', 3, 205.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (10, '104', 4, 223.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (10, '105', 5, 241.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (11, '101', 1, 177.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (11, '102', 2, 195.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (11, '103', 3, 213.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (11, '104', 4, 231.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (11, '105', 5, 249.00, FALSE, TRUE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (12, '101', 1, 185.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (12, '102', 2, 203.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (12, '103', 3, 221.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (12, '104', 4, 239.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (12, '105', 5, 257.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (13, '101', 1, 193.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (13, '102', 2, 211.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (13, '103', 3, 229.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (13, '104', 4, 247.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (13, '105', 5, 265.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (14, '101', 1, 201.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (14, '102', 2, 219.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (14, '103', 3, 237.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (14, '104', 4, 255.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (14, '105', 5, 273.00, FALSE, FALSE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (15, '101', 1, 209.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (15, '102', 2, 227.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (15, '103', 3, 245.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (15, '104', 4, 263.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (15, '105', 5, 281.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (16, '101', 1, 217.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (16, '102', 2, 235.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (16, '103', 3, 253.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (16, '104', 4, 271.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (16, '105', 5, 289.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (17, '101', 1, 181.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (17, '102', 2, 199.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (17, '103', 3, 217.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (17, '104', 4, 235.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (17, '105', 5, 253.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (18, '101', 1, 189.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (18, '102', 2, 207.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (18, '103', 3, 225.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (18, '104', 4, 243.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (18, '105', 5, 261.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (19, '101', 1, 197.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (19, '102', 2, 215.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (19, '103', 3, 233.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (19, '104', 4, 251.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (19, '105', 5, 269.00, FALSE, FALSE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (20, '101', 1, 205.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (20, '102', 2, 223.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (20, '103', 3, 241.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (20, '104', 4, 259.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (20, '105', 5, 277.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (21, '101', 1, 213.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (21, '102', 2, 231.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (21, '103', 3, 249.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (21, '104', 4, 267.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (21, '105', 5, 285.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (22, '101', 1, 221.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (22, '102', 2, 239.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (22, '103', 3, 257.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (22, '104', 4, 275.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (22, '105', 5, 293.00, FALSE, TRUE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (23, '101', 1, 229.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (23, '102', 2, 247.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (23, '103', 3, 265.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (23, '104', 4, 283.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (23, '105', 5, 301.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (24, '101', 1, 237.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (24, '102', 2, 255.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (24, '103', 3, 273.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (24, '104', 4, 291.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (24, '105', 5, 309.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (25, '101', 1, 201.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (25, '102', 2, 219.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (25, '103', 3, 237.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (25, '104', 4, 255.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (25, '105', 5, 273.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (26, '101', 1, 209.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (26, '102', 2, 227.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (26, '103', 3, 245.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (26, '104', 4, 263.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (26, '105', 5, 281.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (27, '101', 1, 217.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (27, '102', 2, 235.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (27, '103', 3, 253.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (27, '104', 4, 271.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (27, '105', 5, 289.00, FALSE, FALSE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (28, '101', 1, 225.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (28, '102', 2, 243.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (28, '103', 3, 261.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (28, '104', 4, 279.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (28, '105', 5, 297.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (29, '101', 1, 233.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (29, '102', 2, 251.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (29, '103', 3, 269.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (29, '104', 4, 287.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (29, '105', 5, 305.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (30, '101', 1, 241.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (30, '102', 2, 259.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (30, '103', 3, 277.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (30, '104', 4, 295.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (30, '105', 5, 313.00, FALSE, TRUE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (31, '101', 1, 249.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (31, '102', 2, 267.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (31, '103', 3, 285.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (31, '104', 4, 303.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (31, '105', 5, 321.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (32, '101', 1, 257.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (32, '102', 2, 275.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (32, '103', 3, 293.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (32, '104', 4, 311.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (32, '105', 5, 329.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (33, '101', 1, 221.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (33, '102', 2, 239.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (33, '103', 3, 257.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (33, '104', 4, 275.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (33, '105', 5, 293.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (34, '101', 1, 229.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (34, '102', 2, 247.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (34, '103', 3, 265.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (34, '104', 4, 283.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (34, '105', 5, 301.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (35, '101', 1, 237.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (35, '102', 2, 255.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (35, '103', 3, 273.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (35, '104', 4, 291.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (35, '105', 5, 309.00, TRUE, FALSE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (36, '101', 1, 245.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (36, '102', 2, 263.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (36, '103', 3, 281.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (36, '104', 4, 299.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (36, '105', 5, 317.00, FALSE, TRUE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (37, '101', 1, 253.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (37, '102', 2, 271.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (37, '103', 3, 289.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (37, '104', 4, 307.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (37, '105', 5, 325.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (38, '101', 1, 261.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (38, '102', 2, 279.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (38, '103', 3, 297.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (38, '104', 4, 315.00, TRUE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (38, '105', 5, 333.00, TRUE, FALSE, TRUE, 'Minor lamp damage');
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (39, '101', 1, 269.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (39, '102', 2, 287.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (39, '103', 3, 305.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (39, '104', 4, 323.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (39, '105', 5, 341.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (40, '101', 1, 277.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (40, '102', 2, 295.00, FALSE, FALSE, FALSE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (40, '103', 3, 313.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (40, '104', 4, 331.00, FALSE, FALSE, TRUE, NULL);
+INSERT INTO room (hotel_id, room_number, capacity, price_per_night, has_sea_view, has_mountain_view, is_extendable, damage_notes) VALUES (40, '105', 5, 349.00, FALSE, FALSE, TRUE, NULL);
 
-            INSERT INTO employee_role (employee_id, role_id)
-            SELECT employee_id_value, role_id
-            FROM role
-            WHERE role_name IN ('Concierge', 'Housekeeping')
-            ORDER BY role_id;
+-- Room Amenities
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (1, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (1, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (2, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (2, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (2, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (3, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (3, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (3, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (4, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (4, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (4, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (4, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (5, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (5, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (5, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (5, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (5, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (6, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (6, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (7, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (7, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (7, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (8, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (8, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (8, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (9, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (9, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (9, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (9, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (10, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (10, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (10, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (10, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (10, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (11, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (11, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (12, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (12, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (12, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (13, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (13, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (13, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (14, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (14, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (14, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (14, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (15, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (15, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (15, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (15, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (15, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (16, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (16, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (17, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (17, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (17, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (18, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (18, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (18, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (19, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (19, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (19, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (19, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (20, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (20, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (20, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (20, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (20, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (21, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (21, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (22, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (22, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (22, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (23, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (23, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (23, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (24, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (24, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (24, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (24, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (25, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (25, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (25, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (25, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (25, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (26, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (26, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (27, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (27, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (27, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (28, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (28, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (28, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (29, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (29, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (29, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (29, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (30, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (30, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (30, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (30, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (30, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (31, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (31, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (32, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (32, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (32, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (33, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (33, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (33, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (34, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (34, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (34, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (34, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (35, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (35, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (35, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (35, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (35, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (36, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (36, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (37, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (37, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (37, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (38, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (38, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (38, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (39, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (39, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (39, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (39, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (40, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (40, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (40, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (40, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (40, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (41, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (41, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (42, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (42, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (42, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (43, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (43, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (43, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (44, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (44, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (44, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (44, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (45, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (45, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (45, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (45, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (45, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (46, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (46, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (47, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (47, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (47, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (48, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (48, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (48, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (49, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (49, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (49, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (49, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (50, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (50, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (50, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (50, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (50, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (51, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (51, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (52, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (52, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (52, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (53, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (53, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (53, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (54, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (54, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (54, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (54, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (55, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (55, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (55, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (55, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (55, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (56, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (56, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (57, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (57, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (57, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (58, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (58, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (58, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (59, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (59, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (59, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (59, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (60, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (60, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (60, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (60, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (60, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (61, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (61, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (62, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (62, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (62, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (63, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (63, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (63, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (64, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (64, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (64, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (64, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (65, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (65, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (65, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (65, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (65, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (66, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (66, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (67, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (67, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (67, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (68, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (68, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (68, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (69, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (69, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (69, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (69, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (70, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (70, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (70, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (70, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (70, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (71, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (71, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (72, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (72, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (72, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (73, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (73, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (73, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (74, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (74, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (74, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (74, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (75, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (75, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (75, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (75, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (75, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (76, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (76, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (77, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (77, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (77, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (78, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (78, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (78, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (79, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (79, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (79, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (79, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (80, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (80, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (80, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (80, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (80, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (81, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (81, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (82, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (82, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (82, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (83, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (83, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (83, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (84, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (84, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (84, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (84, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (85, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (85, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (85, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (85, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (85, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (86, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (86, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (87, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (87, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (87, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (88, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (88, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (88, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (89, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (89, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (89, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (89, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (90, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (90, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (90, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (90, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (90, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (91, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (91, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (92, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (92, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (92, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (93, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (93, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (93, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (94, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (94, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (94, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (94, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (95, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (95, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (95, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (95, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (95, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (96, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (96, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (97, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (97, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (97, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (98, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (98, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (98, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (99, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (99, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (99, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (99, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (100, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (100, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (100, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (100, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (100, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (101, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (101, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (102, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (102, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (102, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (103, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (103, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (103, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (104, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (104, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (104, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (104, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (105, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (105, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (105, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (105, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (105, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (106, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (106, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (107, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (107, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (107, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (108, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (108, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (108, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (109, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (109, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (109, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (109, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (110, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (110, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (110, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (110, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (110, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (111, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (111, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (112, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (112, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (112, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (113, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (113, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (113, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (114, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (114, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (114, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (114, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (115, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (115, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (115, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (115, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (115, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (116, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (116, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (117, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (117, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (117, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (118, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (118, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (118, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (119, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (119, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (119, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (119, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (120, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (120, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (120, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (120, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (120, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (121, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (121, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (122, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (122, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (122, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (123, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (123, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (123, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (124, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (124, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (124, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (124, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (125, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (125, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (125, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (125, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (125, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (126, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (126, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (127, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (127, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (127, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (128, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (128, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (128, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (129, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (129, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (129, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (129, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (130, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (130, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (130, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (130, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (130, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (131, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (131, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (132, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (132, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (132, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (133, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (133, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (133, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (134, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (134, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (134, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (134, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (135, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (135, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (135, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (135, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (135, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (136, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (136, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (137, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (137, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (137, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (138, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (138, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (138, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (139, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (139, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (139, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (139, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (140, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (140, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (140, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (140, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (140, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (141, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (141, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (142, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (142, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (142, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (143, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (143, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (143, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (144, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (144, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (144, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (144, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (145, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (145, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (145, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (145, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (145, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (146, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (146, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (147, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (147, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (147, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (148, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (148, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (148, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (149, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (149, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (149, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (149, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (150, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (150, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (150, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (150, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (150, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (151, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (151, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (152, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (152, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (152, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (153, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (153, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (153, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (154, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (154, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (154, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (154, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (155, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (155, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (155, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (155, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (155, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (156, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (156, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (157, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (157, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (157, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (158, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (158, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (158, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (159, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (159, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (159, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (159, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (160, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (160, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (160, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (160, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (160, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (161, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (161, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (162, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (162, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (162, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (163, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (163, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (163, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (164, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (164, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (164, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (164, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (165, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (165, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (165, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (165, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (165, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (166, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (166, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (167, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (167, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (167, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (168, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (168, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (168, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (169, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (169, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (169, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (169, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (170, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (170, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (170, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (170, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (170, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (171, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (171, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (172, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (172, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (172, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (173, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (173, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (173, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (174, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (174, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (174, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (174, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (175, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (175, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (175, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (175, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (175, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (176, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (176, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (177, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (177, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (177, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (178, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (178, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (178, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (179, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (179, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (179, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (179, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (180, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (180, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (180, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (180, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (180, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (181, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (181, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (182, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (182, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (182, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (183, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (183, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (183, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (184, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (184, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (184, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (184, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (185, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (185, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (185, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (185, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (185, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (186, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (186, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (187, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (187, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (187, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (188, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (188, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (188, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (189, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (189, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (189, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (189, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (190, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (190, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (190, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (190, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (190, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (191, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (191, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (192, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (192, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (192, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (193, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (193, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (193, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (194, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (194, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (194, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (194, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (195, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (195, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (195, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (195, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (195, 6);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (196, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (196, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (197, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (197, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (197, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (198, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (198, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (198, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (199, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (199, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (199, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (199, 5);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (200, 1);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (200, 2);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (200, 3);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (200, 4);
+INSERT INTO room_amenity (room_id, amenity_id) VALUES (200, 6);
 
-            UPDATE hotel
-            SET manager_id = manager_employee_id
-            WHERE hotel_id = hotel_id_value;
+-- Customers (24)
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Leander', '501 Customer Ave', 'SSN', 'ID-0001', CURRENT_DATE - 3);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Vasco', '502 Customer Ave', 'PASSPORT', 'ID-0002', CURRENT_DATE - 6);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Vino', '503 Customer Ave', 'DRIVERS_LICENSE', 'ID-0003', CURRENT_DATE - 9);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Effie', '504 Customer Ave', 'SSN', 'ID-0004', CURRENT_DATE - 12);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Rafaela', '505 Customer Ave', 'PASSPORT', 'ID-0005', CURRENT_DATE - 15);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Barb', '506 Customer Ave', 'DRIVERS_LICENSE', 'ID-0006', CURRENT_DATE - 18);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Danya', '507 Customer Ave', 'SSN', 'ID-0007', CURRENT_DATE - 21);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Danica', '508 Customer Ave', 'PASSPORT', 'ID-0008', CURRENT_DATE - 24);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Kwing', '509 Customer Ave', 'DRIVERS_LICENSE', 'ID-0009', CURRENT_DATE - 27);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Ella', '510 Customer Ave', 'SSN', 'ID-0010', CURRENT_DATE - 30);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Adelaida', '511 Customer Ave', 'PASSPORT', 'ID-0011', CURRENT_DATE - 33);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Aimee', '512 Customer Ave', 'DRIVERS_LICENSE', 'ID-0012', CURRENT_DATE - 36);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Ellis', '513 Customer Ave', 'SSN', 'ID-0013', CURRENT_DATE - 39);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Lynda', '514 Customer Ave', 'PASSPORT', 'ID-0014', CURRENT_DATE - 42);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Jannel', '515 Customer Ave', 'DRIVERS_LICENSE', 'ID-0015', CURRENT_DATE - 45);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Shanta', '516 Customer Ave', 'SSN', 'ID-0016', CURRENT_DATE - 48);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Jayden', '517 Customer Ave', 'PASSPORT', 'ID-0017', CURRENT_DATE - 51);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Brooklyn', '518 Customer Ave', 'DRIVERS_LICENSE', 'ID-0018', CURRENT_DATE - 54);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Suvanee', '519 Customer Ave', 'SSN', 'ID-0019', CURRENT_DATE - 57);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Diane', '520 Customer Ave', 'PASSPORT', 'ID-0020', CURRENT_DATE - 60);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Gwenda', '521 Customer Ave', 'DRIVERS_LICENSE', 'ID-0021', CURRENT_DATE - 63);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Dyke', '522 Customer Ave', 'SSN', 'ID-0022', CURRENT_DATE - 66);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Ozay', '523 Customer Ave', 'PASSPORT', 'ID-0023', CURRENT_DATE - 69);
+INSERT INTO customer (full_name, address, id_type, id_number, registration_date) VALUES ('Willetta', '524 Customer Ave', 'DRIVERS_LICENSE', 'ID-0024', CURRENT_DATE - 72);
 
-            FOR room_idx IN 1..5 LOOP
-                INSERT INTO room (
-                    hotel_id,
-                    room_number,
-                    capacity,
-                    price_per_night,
-                    has_sea_view,
-                    has_mountain_view,
-                    is_extendable,
-                    damage_notes
-                )
-                VALUES (
-                    hotel_id_value,
-                    '10' || room_idx,
-                    room_idx,
-                    95 + chain_idx * 20 + hotel_idx * 8 + room_idx * 18,
-                    room_idx IN (4, 5) AND current_area IN ('Vancouver, BC', 'Miami, FL', 'Halifax, NS', 'Los Angeles, CA'),
-                    room_idx IN (4, 5) AND current_area IN ('Denver, CO', 'Calgary, AB', 'Seattle, WA'),
-                    room_idx >= 3,
-                    CASE WHEN room_idx = 5 AND hotel_idx % 3 = 0 THEN 'Minor lamp damage' END
-                )
-                RETURNING room_id INTO employee_id_value;
+-- Active Bookings (10)
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 1, CURRENT_DATE + 3, 'ACTIVE', 1, 1, 1);
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 2, CURRENT_DATE + 4, 'ACTIVE', 2, 2, 1);
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 3, CURRENT_DATE + 5, 'ACTIVE', 3, 3, 1);
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 4, CURRENT_DATE + 6, 'ACTIVE', 4, 4, 1);
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 5, CURRENT_DATE + 7, 'ACTIVE', 5, 5, 1);
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 6, CURRENT_DATE + 8, 'ACTIVE', 6, 6, 2);
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 7, CURRENT_DATE + 9, 'ACTIVE', 7, 7, 2);
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 8, CURRENT_DATE + 10, 'ACTIVE', 8, 8, 2);
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 9, CURRENT_DATE + 11, 'ACTIVE', 9, 9, 2);
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE + 10, CURRENT_DATE + 12, 'ACTIVE', 10, 10, 2);
 
-                FOR amenity_name IN
-                    SELECT unnest(
-                        CASE
-                            WHEN room_idx = 1 THEN ARRAY['Wi-Fi', 'TV']
-                            WHEN room_idx = 2 THEN ARRAY['Wi-Fi', 'TV', 'Mini Fridge']
-                            WHEN room_idx = 3 THEN ARRAY['Wi-Fi', 'TV', 'Air Conditioning']
-                            WHEN room_idx = 4 THEN ARRAY['Wi-Fi', 'TV', 'Air Conditioning', 'Balcony']
-                            ELSE ARRAY['Wi-Fi', 'TV', 'Air Conditioning', 'Mini Fridge', 'Kitchenette']
-                        END
-                    )
-                LOOP
-                    INSERT INTO room_amenity (room_id, amenity_id)
-                    SELECT employee_id_value, amenity_id
-                    FROM amenity
-                    WHERE name = amenity_name
-                    ON CONFLICT DO NOTHING;
-                END LOOP;
-            END LOOP;
-        END LOOP;
-    END LOOP;
-END;
-$$;
+-- Ongoing Rentings (6)
+INSERT INTO renting (checkin_date, checkout_date, status, customer_id, room_id, hotel_id, employee_id) VALUES (CURRENT_DATE - 1, CURRENT_DATE + 2, 'ONGOING', 11, 21, 5, 14);
+INSERT INTO renting (checkin_date, checkout_date, status, customer_id, room_id, hotel_id, employee_id) VALUES (CURRENT_DATE - 1, CURRENT_DATE + 2, 'ONGOING', 12, 22, 5, 14);
+INSERT INTO renting (checkin_date, checkout_date, status, customer_id, room_id, hotel_id, employee_id) VALUES (CURRENT_DATE - 1, CURRENT_DATE + 2, 'ONGOING', 13, 23, 5, 14);
+INSERT INTO renting (checkin_date, checkout_date, status, customer_id, room_id, hotel_id, employee_id) VALUES (CURRENT_DATE - 1, CURRENT_DATE + 2, 'ONGOING', 14, 24, 5, 14);
+INSERT INTO renting (checkin_date, checkout_date, status, customer_id, room_id, hotel_id, employee_id) VALUES (CURRENT_DATE - 1, CURRENT_DATE + 2, 'ONGOING', 15, 25, 5, 14);
+INSERT INTO renting (checkin_date, checkout_date, status, customer_id, room_id, hotel_id, employee_id) VALUES (CURRENT_DATE - 1, CURRENT_DATE + 2, 'ONGOING', 16, 26, 6, 17);
 
-INSERT INTO customer (full_name, address, id_type, id_number, registration_date)
-SELECT
-    'Customer ' || gs,
-    (500 + gs) || ' Customer Ave',
-    CASE gs % 3
-        WHEN 0 THEN 'PASSPORT'
-        WHEN 1 THEN 'DRIVERS_LICENSE'
-        ELSE 'SSN'
-    END,
-    'ID-' || lpad(gs::TEXT, 4, '0'),
-    CURRENT_DATE - (gs * 3)
-FROM generate_series(1, 24) AS gs;
+-- Payments for ongoing rentings
+INSERT INTO payment (payment_date, amount, method, renting_id) VALUES (CURRENT_DATE, 275.00, 'CASH', 1);
+INSERT INTO payment (payment_date, amount, method, renting_id) VALUES (CURRENT_DATE, 300.00, 'DEBIT', 2);
+INSERT INTO payment (payment_date, amount, method, renting_id) VALUES (CURRENT_DATE, 325.00, 'ONLINE', 3);
+INSERT INTO payment (payment_date, amount, method, renting_id) VALUES (CURRENT_DATE, 350.00, 'CARD', 4);
+INSERT INTO payment (payment_date, amount, method, renting_id) VALUES (CURRENT_DATE, 375.00, 'CASH', 5);
+INSERT INTO payment (payment_date, amount, method, renting_id) VALUES (CURRENT_DATE, 400.00, 'DEBIT', 6);
 
-WITH room_targets AS (
-    SELECT room_id, hotel_id, row_number() OVER (ORDER BY room_id) AS rn
-    FROM room
-),
-customer_targets AS (
-    SELECT customer_id, row_number() OVER (ORDER BY customer_id) AS rn
-    FROM customer
-)
-INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id)
-SELECT
-    CURRENT_DATE - 5,
-    CURRENT_DATE + rt.rn::INT,
-    CURRENT_DATE + rt.rn::INT + 2,
-    'ACTIVE',
-    ct.customer_id,
-    rt.room_id,
-    rt.hotel_id
-FROM room_targets AS rt
-JOIN customer_targets AS ct ON ct.rn = rt.rn
-WHERE rt.rn BETWEEN 1 AND 10;
+-- Converted booking: booking 11, room 31 (hotel 7), customer 11
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 2, CURRENT_DATE, CURRENT_DATE + 3, 'ACTIVE', 11, 31, 7);
+INSERT INTO renting (checkin_date, checkout_date, status, booking_id, customer_id, room_id, hotel_id, employee_id) VALUES (CURRENT_DATE, CURRENT_DATE + 3, 'ONGOING', 11, 11, 31, 7, 20);
+UPDATE booking SET status = 'CONVERTED' WHERE booking_id = 11;
 
-WITH room_targets AS (
-    SELECT room_id, hotel_id, row_number() OVER (ORDER BY room_id) AS rn
-    FROM room
-),
-customer_targets AS (
-    SELECT customer_id, row_number() OVER (ORDER BY customer_id) AS rn
-    FROM customer
-),
-employee_targets AS (
-    SELECT e.employee_id, e.hotel_id, row_number() OVER (ORDER BY e.employee_id) AS rn
-    FROM employee AS e
-    JOIN employee_role AS er ON er.employee_id = e.employee_id
-    JOIN role AS r ON r.role_id = er.role_id
-    WHERE r.role_name = 'Front Desk'
-)
-INSERT INTO renting (
-    checkin_date,
-    checkout_date,
-    status,
-    customer_id,
-    room_id,
-    hotel_id,
-    employee_id
-)
-SELECT
-    CURRENT_DATE - 1,
-    CURRENT_DATE + 2,
-    'ONGOING',
-    ct.customer_id,
-    rt.room_id,
-    rt.hotel_id,
-    et.employee_id
-FROM room_targets AS rt
-JOIN customer_targets AS ct ON ct.rn = rt.rn - 10
-JOIN employee_targets AS et ON et.hotel_id = rt.hotel_id
-WHERE rt.rn BETWEEN 21 AND 26;
+-- Cancelled booking: booking 12, room 36 (hotel 8), customer 13
+INSERT INTO booking (booking_date, start_date, end_date, status, customer_id, room_id, hotel_id) VALUES (CURRENT_DATE - 4, CURRENT_DATE + 7, CURRENT_DATE + 10, 'ACTIVE', 13, 36, 8);
+UPDATE booking SET status = 'CANCELLED' WHERE booking_id = 12;
 
-INSERT INTO payment (payment_date, amount, method, renting_id)
-SELECT
-    CURRENT_DATE,
-    250 + row_number() OVER (ORDER BY renting_id) * 25,
-    CASE row_number() OVER (ORDER BY renting_id) % 4
-        WHEN 0 THEN 'CARD'
-        WHEN 1 THEN 'CASH'
-        WHEN 2 THEN 'DEBIT'
-        ELSE 'ONLINE'
-    END,
-    renting_id
-FROM renting
-WHERE status = 'ONGOING';
+-- Completed renting: renting 8, room 41 (hotel 9), customer 15
+INSERT INTO renting (checkin_date, checkout_date, status, customer_id, room_id, hotel_id, employee_id) VALUES (CURRENT_DATE - 5, CURRENT_DATE - 1, 'ONGOING', 15, 41, 9, 26);
+INSERT INTO payment (payment_date, amount, method, renting_id) VALUES (CURRENT_DATE - 1, 430.00, 'CARD', 8);
+UPDATE renting SET status = 'COMPLETED' WHERE renting_id = 8;
 
-DO $$
-DECLARE
-    converted_booking_id INT;
-    cancelled_booking_id INT;
-    completed_renting_id INT;
-    selected_room_id INT;
-    selected_hotel_id INT;
-    selected_customer_id INT;
-    selected_employee_id INT;
-BEGIN
-    SELECT room_id, hotel_id
-    INTO selected_room_id, selected_hotel_id
-    FROM room
-    ORDER BY room_id
-    OFFSET 30
-    LIMIT 1;
-
-    SELECT customer_id
-    INTO selected_customer_id
-    FROM customer
-    ORDER BY customer_id
-    OFFSET 10
-    LIMIT 1;
-
-    SELECT e.employee_id
-    INTO selected_employee_id
-    FROM employee AS e
-    JOIN employee_role AS er ON er.employee_id = e.employee_id
-    JOIN role AS r ON r.role_id = er.role_id
-    WHERE e.hotel_id = selected_hotel_id
-      AND r.role_name = 'Front Desk'
-    ORDER BY e.employee_id
-    LIMIT 1;
-
-    INSERT INTO booking (
-        booking_date,
-        start_date,
-        end_date,
-        status,
-        customer_id,
-        room_id,
-        hotel_id
-    )
-    VALUES (
-        CURRENT_DATE - 2,
-        CURRENT_DATE,
-        CURRENT_DATE + 3,
-        'ACTIVE',
-        selected_customer_id,
-        selected_room_id,
-        selected_hotel_id
-    )
-    RETURNING booking_id INTO converted_booking_id;
-
-    INSERT INTO renting (
-        checkin_date,
-        checkout_date,
-        status,
-        booking_id,
-        customer_id,
-        room_id,
-        hotel_id,
-        employee_id
-    )
-    VALUES (
-        CURRENT_DATE,
-        CURRENT_DATE + 3,
-        'ONGOING',
-        converted_booking_id,
-        selected_customer_id,
-        selected_room_id,
-        selected_hotel_id,
-        selected_employee_id
-    );
-
-    UPDATE booking
-    SET status = 'CONVERTED'
-    WHERE booking_id = converted_booking_id;
-
-    SELECT room_id, hotel_id
-    INTO selected_room_id, selected_hotel_id
-    FROM room
-    ORDER BY room_id
-    OFFSET 35
-    LIMIT 1;
-
-    SELECT customer_id
-    INTO selected_customer_id
-    FROM customer
-    ORDER BY customer_id
-    OFFSET 12
-    LIMIT 1;
-
-    INSERT INTO booking (
-        booking_date,
-        start_date,
-        end_date,
-        status,
-        customer_id,
-        room_id,
-        hotel_id
-    )
-    VALUES (
-        CURRENT_DATE - 4,
-        CURRENT_DATE + 7,
-        CURRENT_DATE + 10,
-        'ACTIVE',
-        selected_customer_id,
-        selected_room_id,
-        selected_hotel_id
-    )
-    RETURNING booking_id INTO cancelled_booking_id;
-
-    UPDATE booking
-    SET status = 'CANCELLED'
-    WHERE booking_id = cancelled_booking_id;
-
-    SELECT room_id, hotel_id
-    INTO selected_room_id, selected_hotel_id
-    FROM room
-    ORDER BY room_id
-    OFFSET 40
-    LIMIT 1;
-
-    SELECT customer_id
-    INTO selected_customer_id
-    FROM customer
-    ORDER BY customer_id
-    OFFSET 14
-    LIMIT 1;
-
-    SELECT e.employee_id
-    INTO selected_employee_id
-    FROM employee AS e
-    JOIN employee_role AS er ON er.employee_id = e.employee_id
-    JOIN role AS r ON r.role_id = er.role_id
-    WHERE e.hotel_id = selected_hotel_id
-      AND r.role_name = 'Front Desk'
-    ORDER BY e.employee_id
-    LIMIT 1;
-
-    INSERT INTO renting (
-        checkin_date,
-        checkout_date,
-        status,
-        customer_id,
-        room_id,
-        hotel_id,
-        employee_id
-    )
-    VALUES (
-        CURRENT_DATE - 5,
-        CURRENT_DATE - 1,
-        'ONGOING',
-        selected_customer_id,
-        selected_room_id,
-        selected_hotel_id,
-        selected_employee_id
-    )
-    RETURNING renting_id INTO completed_renting_id;
-
-    INSERT INTO payment (payment_date, amount, method, renting_id)
-    VALUES (CURRENT_DATE - 1, 430, 'CARD', completed_renting_id);
-
-    UPDATE renting
-    SET status = 'COMPLETED'
-    WHERE renting_id = completed_renting_id;
-END;
-$$;
+COMMIT;

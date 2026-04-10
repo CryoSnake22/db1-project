@@ -69,7 +69,10 @@ export async function upsertCustomerAction(
   });
 
   if (!parsed.success) {
-    return failure("Customer form has validation errors.", normalizeFieldErrors(parsed.error));
+    return failure(
+      "Customer form has validation errors.",
+      normalizeFieldErrors(parsed.error),
+    );
   }
 
   try {
@@ -110,11 +113,15 @@ export async function upsertCustomerAction(
       );
     }
   } catch (error) {
-    return failure(error instanceof Error ? error.message : "Unable to save customer.");
+    return failure(
+      error instanceof Error ? error.message : "Unable to save customer.",
+    );
   }
 
   revalidatePath("/");
-  return success(parsed.data.customerId ? "Customer updated." : "Customer created.");
+  return success(
+    parsed.data.customerId ? "Customer updated." : "Customer created.",
+  );
 }
 
 export async function deleteCustomerAction(formData: FormData) {
@@ -139,10 +146,16 @@ export async function upsertHotelAction(
     contactEmail: text(formData, "contactEmail"),
     contactPhone: text(formData, "contactPhone"),
     managerId: optionalNumber(formData, "managerId") ?? null,
+    managerFullName: text(formData, "managerFullName"),
+    managerAddress: text(formData, "managerAddress"),
+    managerSsnSin: text(formData, "managerSsnSin"),
   });
 
   if (!parsed.success) {
-    return failure("Hotel form has validation errors.", normalizeFieldErrors(parsed.error));
+    return failure(
+      "Hotel form has validation errors.",
+      normalizeFieldErrors(parsed.error),
+    );
   }
 
   try {
@@ -174,34 +187,71 @@ export async function upsertHotelAction(
         ],
       );
     } else {
-      await pool.query(
-        `
-          INSERT INTO hotel (
-              chain_id,
-              name,
-              category,
-              address,
-              area,
-              contact_email,
-              contact_phone,
-              manager_id
-          )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-        `,
-        [
-          parsed.data.chainId,
-          parsed.data.name,
-          parsed.data.category,
-          parsed.data.address,
-          parsed.data.area,
-          parsed.data.contactEmail,
-          parsed.data.contactPhone,
-          parsed.data.managerId ?? null,
-        ],
-      );
+      await withTransaction(async (client) => {
+        const hotelInsert = await client.query<{ hotel_id: number }>(
+          `
+            INSERT INTO hotel (
+                chain_id,
+                name,
+                category,
+                address,
+                area,
+                contact_email,
+                contact_phone,
+                manager_id
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7, NULL)
+            RETURNING hotel_id
+          `,
+          [
+            parsed.data.chainId,
+            parsed.data.name,
+            parsed.data.category,
+            parsed.data.address,
+            parsed.data.area,
+            parsed.data.contactEmail,
+            parsed.data.contactPhone,
+          ],
+        );
+
+        const hotelId = hotelInsert.rows[0].hotel_id;
+
+        const managerInsert = await client.query<{ employee_id: number }>(
+          `
+            INSERT INTO employee (hotel_id, full_name, address, ssn_sin)
+            VALUES ($1, $2, $3, $4)
+            RETURNING employee_id
+          `,
+          [
+            hotelId,
+            parsed.data.managerFullName,
+            parsed.data.managerAddress,
+            parsed.data.managerSsnSin,
+          ],
+        );
+
+        const managerId = managerInsert.rows[0].employee_id;
+
+        await client.query(
+          `
+            INSERT INTO employee_role (employee_id, role_id)
+            SELECT $1, role_id
+            FROM role
+            WHERE role_name = 'Manager'
+          `,
+          [managerId],
+        );
+
+        await client.query(
+          "UPDATE hotel SET manager_id = $2 WHERE hotel_id = $1",
+          [hotelId, managerId],
+        );
+      });
     }
   } catch (error) {
-    return failure(error instanceof Error ? error.message : "Unable to save hotel.");
+    return failure(
+      error instanceof Error ? error.message : "Unable to save hotel.",
+    );
   }
 
   revalidatePath("/");
@@ -234,7 +284,10 @@ export async function upsertRoomAction(
   });
 
   if (!parsed.success) {
-    return failure("Room form has validation errors.", normalizeFieldErrors(parsed.error));
+    return failure(
+      "Room form has validation errors.",
+      normalizeFieldErrors(parsed.error),
+    );
   }
 
   try {
@@ -269,7 +322,9 @@ export async function upsertRoomAction(
           ],
         );
 
-        await client.query("DELETE FROM room_amenity WHERE room_id = $1", [roomId]);
+        await client.query("DELETE FROM room_amenity WHERE room_id = $1", [
+          roomId,
+        ]);
       } else {
         const insert = await client.query<{ room_id: number }>(
           `
@@ -308,7 +363,9 @@ export async function upsertRoomAction(
       }
     });
   } catch (error) {
-    return failure(error instanceof Error ? error.message : "Unable to save room.");
+    return failure(
+      error instanceof Error ? error.message : "Unable to save room.",
+    );
   }
 
   revalidatePath("/");
@@ -337,7 +394,10 @@ export async function upsertEmployeeAction(
   });
 
   if (!parsed.success) {
-    return failure("Employee form has validation errors.", normalizeFieldErrors(parsed.error));
+    return failure(
+      "Employee form has validation errors.",
+      normalizeFieldErrors(parsed.error),
+    );
   }
 
   try {
@@ -364,7 +424,9 @@ export async function upsertEmployeeAction(
           ],
         );
 
-        await client.query("DELETE FROM employee_role WHERE employee_id = $1", [employeeId]);
+        await client.query("DELETE FROM employee_role WHERE employee_id = $1", [
+          employeeId,
+        ]);
       } else {
         const insert = await client.query<{ employee_id: number }>(
           `
@@ -395,11 +457,15 @@ export async function upsertEmployeeAction(
       }
     });
   } catch (error) {
-    return failure(error instanceof Error ? error.message : "Unable to save employee.");
+    return failure(
+      error instanceof Error ? error.message : "Unable to save employee.",
+    );
   }
 
   revalidatePath("/");
-  return success(parsed.data.employeeId ? "Employee updated." : "Employee created.");
+  return success(
+    parsed.data.employeeId ? "Employee updated." : "Employee created.",
+  );
 }
 
 export async function deleteEmployeeAction(formData: FormData) {
@@ -423,7 +489,10 @@ export async function createBookingAction(
   });
 
   if (!parsed.success) {
-    return failure("Booking form has validation errors.", normalizeFieldErrors(parsed.error));
+    return failure(
+      "Booking form has validation errors.",
+      normalizeFieldErrors(parsed.error),
+    );
   }
 
   try {
@@ -441,7 +510,9 @@ export async function createBookingAction(
       ],
     );
   } catch (error) {
-    return failure(error instanceof Error ? error.message : "Unable to create booking.");
+    return failure(
+      error instanceof Error ? error.message : "Unable to create booking.",
+    );
   }
 
   revalidatePath("/");
@@ -464,7 +535,10 @@ export async function createRentingAction(
   });
 
   if (!parsed.success) {
-    return failure("Renting form has validation errors.", normalizeFieldErrors(parsed.error));
+    return failure(
+      "Renting form has validation errors.",
+      normalizeFieldErrors(parsed.error),
+    );
   }
 
   try {
@@ -493,11 +567,17 @@ export async function createRentingAction(
       ],
     );
   } catch (error) {
-    return failure(error instanceof Error ? error.message : "Unable to create renting.");
+    return failure(
+      error instanceof Error ? error.message : "Unable to create renting.",
+    );
   }
 
   revalidatePath("/");
-  return success(parsed.data.bookingId ? "Booking converted to renting." : "Renting created.");
+  return success(
+    parsed.data.bookingId
+      ? "Booking converted to renting."
+      : "Renting created.",
+  );
 }
 
 export async function convertBookingToRentingAction(
@@ -556,7 +636,9 @@ export async function convertBookingToRentingAction(
     });
   } catch (error) {
     return failure(
-      error instanceof Error ? error.message : "Unable to convert booking to renting.",
+      error instanceof Error
+        ? error.message
+        : "Unable to convert booking to renting.",
     );
   }
 
@@ -577,7 +659,10 @@ export async function createPaymentAction(
   });
 
   if (!parsed.success) {
-    return failure("Payment form has validation errors.", normalizeFieldErrors(parsed.error));
+    return failure(
+      "Payment form has validation errors.",
+      normalizeFieldErrors(parsed.error),
+    );
   }
 
   try {
@@ -594,7 +679,9 @@ export async function createPaymentAction(
       ],
     );
   } catch (error) {
-    return failure(error instanceof Error ? error.message : "Unable to record payment.");
+    return failure(
+      error instanceof Error ? error.message : "Unable to record payment.",
+    );
   }
 
   revalidatePath("/");

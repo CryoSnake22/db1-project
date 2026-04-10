@@ -90,6 +90,24 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION ensure_hotel_has_manager()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM hotel
+        WHERE hotel_id = NEW.hotel_id
+          AND manager_id IS NULL
+    ) THEN
+        RAISE EXCEPTION 'every hotel must have a manager';
+    END IF;
+
+    RETURN NULL;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION prevent_manager_role_removal()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -283,6 +301,12 @@ CREATE TRIGGER hotel_validate_manager
 BEFORE INSERT OR UPDATE OF manager_id ON hotel
 FOR EACH ROW
 EXECUTE FUNCTION validate_hotel_manager();
+
+CREATE CONSTRAINT TRIGGER hotel_require_manager
+AFTER INSERT OR UPDATE ON hotel
+DEFERRABLE INITIALLY DEFERRED
+FOR EACH ROW
+EXECUTE FUNCTION ensure_hotel_has_manager();
 
 CREATE TRIGGER employee_role_prevent_manager_removal
 BEFORE DELETE ON employee_role
