@@ -36,13 +36,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Card,
   CardContent,
   CardDescription,
@@ -57,7 +50,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { BookingRecord, CustomerRecord, DashboardData } from "@/types/hotel";
+import type {
+  BookingRecord,
+  CustomerRecord,
+  DashboardData,
+  Option,
+} from "@/types/hotel";
 
 export function CustomersSection({ customers }: { customers: CustomerRecord[] }) {
   return (
@@ -371,10 +369,10 @@ export function ReportsSection({ dashboard }: { dashboard: DashboardData }) {
 
 function CheckInDialog({
   booking,
-  frontDeskOptions,
+  selectedEmployee,
 }: {
   booking: BookingRecord;
-  frontDeskOptions: DashboardData["frontDeskOptions"];
+  selectedEmployee: Option | null;
 }) {
   const today = new Date().toISOString().split("T")[0];
   const [state, action] = useActionState(
@@ -385,7 +383,11 @@ function CheckInDialog({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={selectedEmployee == null}
+        >
           <KeyRound className="size-4" />
           Check in
         </Button>
@@ -402,6 +404,11 @@ function CheckInDialog({
           <input type="hidden" name="customerId" value={booking.customerId} />
           <input type="hidden" name="roomId" value={booking.roomId} />
           <input type="hidden" name="hotelId" value={booking.hotelId} />
+          <input
+            type="hidden"
+            name="employeeId"
+            value={selectedEmployee?.value ?? ""}
+          />
           <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
             <p className="font-medium">{booking.customerName}</p>
             <p className="text-muted-foreground">
@@ -409,22 +416,10 @@ function CheckInDialog({
               {booking.endDate}
             </p>
           </div>
-          <div className="grid gap-2">
-            <Label>Employee</Label>
-            <Select name="employeeId" defaultValue={frontDeskOptions[0]?.value}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select employee" />
-              </SelectTrigger>
-              <SelectContent>
-                {frontDeskOptions.map((emp) => (
-                  <SelectItem key={emp.value} value={emp.value}>
-                    {emp.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <FieldError state={state} field="employeeId" />
+          <div className="rounded-lg border border-border p-3 text-sm text-muted-foreground">
+            Checked in by {selectedEmployee?.label ?? "(no employee selected)"}
           </div>
+          <FieldError state={state} field="employeeId" />
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label>Check-in</Label>
@@ -451,7 +446,13 @@ function CheckInDialog({
   );
 }
 
-export function ActiveBookingsSection({ dashboard }: { dashboard: DashboardData }) {
+export function ActiveBookingsSection({
+  dashboard,
+  selectedEmployee,
+}: {
+  dashboard: DashboardData;
+  selectedEmployee: Option | null;
+}) {
   return (
     <Card>
       <CardHeader>
@@ -489,7 +490,7 @@ export function ActiveBookingsSection({ dashboard }: { dashboard: DashboardData 
                   <TableCell>
                     <CheckInDialog
                       booking={booking}
-                      frontDeskOptions={dashboard.frontDeskOptions}
+                      selectedEmployee={selectedEmployee}
                     />
                   </TableCell>
                 </TableRow>

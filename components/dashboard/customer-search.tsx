@@ -46,16 +46,17 @@ import {
 import type {
   BookingRecord,
   DashboardData,
+  Option,
   SearchRoomResult,
 } from "@/types/hotel";
 
 function BookingDialog({
   room,
-  customers,
+  selectedCustomer,
   filters,
 }: {
   room: SearchRoomResult;
-  customers: DashboardData["customerOptions"];
+  selectedCustomer: Option | null;
   filters: {
     startDate: string;
     endDate: string;
@@ -69,7 +70,12 @@ function BookingDialog({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button className="w-full lg:w-auto">Book room</Button>
+        <Button
+          className="w-full lg:w-auto"
+          disabled={selectedCustomer == null}
+        >
+          Book room
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -81,22 +87,15 @@ function BookingDialog({
         <form action={action} className="grid gap-4">
           <input type="hidden" name="roomId" value={room.roomId} />
           <input type="hidden" name="hotelId" value={room.hotelId} />
-          <div className="grid gap-2">
-            <Label>Customer</Label>
-            <Select name="customerId" defaultValue={customers[0]?.value}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select customer" />
-              </SelectTrigger>
-              <SelectContent>
-                {customers.map((customer) => (
-                  <SelectItem key={customer.value} value={customer.value}>
-                    {customer.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <FieldError state={state} field="customerId" />
+          <input
+            type="hidden"
+            name="customerId"
+            value={selectedCustomer?.value ?? ""}
+          />
+          <div className="rounded-lg border border-border p-3 text-sm text-muted-foreground">
+            Booking as {selectedCustomer?.label ?? "(no customer selected)"}
           </div>
+          <FieldError state={state} field="customerId" />
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label>Start date</Label>
@@ -130,13 +129,13 @@ function BookingDialog({
 export function CustomerSearch({
   chains,
   areas,
-  customers,
+  selectedCustomer,
   initialRooms,
   activeBookings,
 }: {
   chains: DashboardData["chains"];
   areas: string[];
-  customers: DashboardData["customerOptions"];
+  selectedCustomer: Option | null;
   initialRooms: SearchRoomResult[];
   activeBookings: BookingRecord[];
 }) {
@@ -144,9 +143,10 @@ export function CustomerSearch({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [selectedCustomerId, setSelectedCustomerId] = useState("");
-  const myBookings = selectedCustomerId
-    ? activeBookings.filter((b) => String(b.customerId) === selectedCustomerId)
+  const myBookings = selectedCustomer
+    ? activeBookings.filter(
+        (b) => String(b.customerId) === selectedCustomer.value,
+      )
     : [];
   const [filters, setFilters] = useState({
     startDate: "",
@@ -394,30 +394,15 @@ export function CustomerSearch({
         <CardHeader>
           <CardTitle>My bookings</CardTitle>
           <CardDescription>
-            Select your name to view your active bookings.
+            {selectedCustomer
+              ? `Active bookings for ${selectedCustomer.label}.`
+              : "Pick a customer in the top bar to view their active bookings."}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <div className="max-w-sm">
-            <Select
-              value={selectedCustomerId}
-              onValueChange={setSelectedCustomerId}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select customer" />
-              </SelectTrigger>
-              <SelectContent>
-                {customers.map((customer) => (
-                  <SelectItem key={customer.value} value={customer.value}>
-                    {customer.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {!selectedCustomerId ? (
+          {!selectedCustomer ? (
             <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-              Select a customer to see their active bookings.
+              Select a customer at the top of the page to see their bookings.
             </div>
           ) : myBookings.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
@@ -508,7 +493,7 @@ export function CustomerSearch({
                     </div>
                     <BookingDialog
                       room={room}
-                      customers={customers}
+                      selectedCustomer={selectedCustomer}
                       filters={filters}
                     />
                   </CardContent>

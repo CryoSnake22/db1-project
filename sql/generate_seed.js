@@ -1,8 +1,18 @@
-import { fs } from "fs";
-import { path } from "path";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const customerNames = fs
   .readFileSync(path.join(__dirname, "names.txt"), "utf-8")
+  .split("\n")
+  .map((n) => n.trim())
+  .filter(Boolean)
+  .map((n) => n.charAt(0).toUpperCase() + n.slice(1).toLowerCase());
+
+const employeeNames = fs
+  .readFileSync(path.join(__dirname, "employee_names.txt"), "utf-8")
   .split("\n")
   .map((n) => n.trim())
   .filter(Boolean)
@@ -14,35 +24,30 @@ const chains = [
     hq: "100 Wellington St, Ottawa, ON",
     email: "contact@northernstay.com",
     phone: "+1-613-555-0100",
-    first: "Northern",
   },
   {
     name: "Maple Crown",
     hq: "250 Bay St, Toronto, ON",
     email: "contact@maplecrown.com",
     phone: "+1-416-555-0100",
-    first: "Maple",
   },
   {
     name: "Blue Harbor Hotels",
     hq: "890 Water St, Vancouver, BC",
     email: "contact@blueharbor.com",
     phone: "+1-604-555-0100",
-    first: "Blue",
   },
   {
     name: "Summit Suites",
     hq: "12 Mountain Rd, Denver, CO",
     email: "contact@summitsuites.com",
     phone: "+1-303-555-0100",
-    first: "Summit",
   },
   {
     name: "Urban Haven",
     hq: "77 Park Ave, New York, NY",
     email: "contact@urbanhaven.com",
     phone: "+1-212-555-0100",
-    first: "Urban",
   },
 ];
 
@@ -144,7 +149,6 @@ for (let ci = 0; ci < 5; ci++) {
       area,
       email,
       phone,
-      first: chain.first,
     });
     p(
       `INSERT INTO hotel (chain_id, name, category, address, area, contact_email, contact_phone) VALUES (${chainId}, '${name}', ${cat}, '${addr}', '${area}', '${email}', '${phone}');`,
@@ -161,16 +165,19 @@ for (let h = 0; h < 40; h++) {
   const area = hotel.area;
   const hi = hotel.hotelIdx;
   const ci = hotel.chainId;
-  const first = hotel.first;
+
+  const mgrName = employeeNames[(h * 3) % employeeNames.length];
+  const fdName = employeeNames[(h * 3 + 1) % employeeNames.length];
+  const cgName = employeeNames[(h * 3 + 2) % employeeNames.length];
 
   p(
-    `INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (${hotelId}, '${first} Manager ${hi}', 'Residence ${hi}, ${area}', 'MAN-${ci}-${hi}');`,
+    `INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (${hotelId}, '${mgrName}', 'Residence ${hi}, ${area}', 'MAN-${ci}-${hi}');`,
   );
   p(
-    `INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (${hotelId}, '${first} Front Desk ${hi}', 'Residence FD ${hi}, ${area}', 'FD-${ci}-${hi}');`,
+    `INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (${hotelId}, '${fdName}', 'Residence FD ${hi}, ${area}', 'FD-${ci}-${hi}');`,
   );
   p(
-    `INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (${hotelId}, '${first} Concierge ${hi}', 'Residence CG ${hi}, ${area}', 'CG-${ci}-${hi}');`,
+    `INSERT INTO employee (hotel_id, full_name, address, ssn_sin) VALUES (${hotelId}, '${cgName}', 'Residence CG ${hi}, ${area}', 'CG-${ci}-${hi}');`,
   );
 }
 p("");

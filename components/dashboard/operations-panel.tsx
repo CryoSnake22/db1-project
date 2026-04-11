@@ -38,9 +38,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { DashboardData, PaymentMethod } from "@/types/hotel";
+import type { DashboardData, Option, PaymentMethod } from "@/types/hotel";
 
-export function OperationsPanel({ dashboard }: { dashboard: DashboardData }) {
+export function OperationsPanel({
+  dashboard,
+  selectedEmployee,
+}: {
+  dashboard: DashboardData;
+  selectedEmployee: Option | null;
+}) {
   const defaultBooking = dashboard.activeBookings[0];
   const defaultRoom = dashboard.rooms[0];
   const [selectedBookingId, setSelectedBookingId] = useState(
@@ -77,7 +83,11 @@ export function OperationsPanel({ dashboard }: { dashboard: DashboardData }) {
       <CardContent className="grid gap-3 sm:grid-cols-3">
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline" className="justify-start">
+            <Button
+              variant="outline"
+              className="justify-start"
+              disabled={selectedEmployee == null}
+            >
               <Briefcase className="size-4" />
               Walk-in renting
             </Button>
@@ -126,22 +136,15 @@ export function OperationsPanel({ dashboard }: { dashboard: DashboardData }) {
               <div className="rounded-lg border border-border p-3 text-sm text-muted-foreground">
                 Hotel: {selectedRoom?.hotelName ?? "Select a room"}
               </div>
-              <div className="grid gap-2">
-                <Label>Employee</Label>
-                <Select name="employeeId" defaultValue={dashboard.frontDeskOptions[0]?.value}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select employee" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {dashboard.frontDeskOptions.map((employee) => (
-                      <SelectItem key={employee.value} value={employee.value}>
-                        {employee.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FieldError state={rentingState} field="employeeId" />
+              <input
+                type="hidden"
+                name="employeeId"
+                value={selectedEmployee?.value ?? ""}
+              />
+              <div className="rounded-lg border border-border p-3 text-sm text-muted-foreground">
+                Checked in by {selectedEmployee?.label ?? "(no employee selected)"}
               </div>
+              <FieldError state={rentingState} field="employeeId" />
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label>Check-in</Label>
@@ -167,7 +170,11 @@ export function OperationsPanel({ dashboard }: { dashboard: DashboardData }) {
         </Dialog>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline" className="justify-start">
+            <Button
+              variant="outline"
+              className="justify-start"
+              disabled={selectedEmployee == null}
+            >
               <KeyRound className="size-4" />
               Booking check-in
             </Button>
@@ -208,22 +215,15 @@ export function OperationsPanel({ dashboard }: { dashboard: DashboardData }) {
                   ? `${selectedBooking.customerName} · ${selectedBooking.hotelName} · Room ${selectedBooking.roomNumber}`
                   : "Select a booking"}
               </div>
-              <div className="grid gap-2">
-                <Label>Employee</Label>
-                <Select name="employeeId" defaultValue={dashboard.frontDeskOptions[0]?.value}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select employee" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {dashboard.frontDeskOptions.map((employee) => (
-                      <SelectItem key={employee.value} value={employee.value}>
-                        {employee.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FieldError state={conversionState} field="employeeId" />
+              <input
+                type="hidden"
+                name="employeeId"
+                value={selectedEmployee?.value ?? ""}
+              />
+              <div className="rounded-lg border border-border p-3 text-sm text-muted-foreground">
+                Checked in by {selectedEmployee?.label ?? "(no employee selected)"}
               </div>
+              <FieldError state={conversionState} field="employeeId" />
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label>Check-in</Label>

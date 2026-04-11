@@ -9,7 +9,6 @@ CREATE TABLE hotel_chain (
     contact_phone VARCHAR(30) NOT NULL,
     CHECK (position('@' IN contact_email) > 1)
 ); 
--- Identical
 
 CREATE TABLE hotel (
     hotel_id SERIAL PRIMARY KEY,

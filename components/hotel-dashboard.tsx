@@ -23,6 +23,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { DashboardData, SearchRoomResult } from "@/types/hotel";
 
@@ -63,6 +70,18 @@ export function HotelDashboard({
   const [activeView, setActiveView] = useState<"customer" | "employee">(
     "customer",
   );
+  const [selectedCustomerId, setSelectedCustomerId] = useState(
+    dashboard.customerOptions[0]?.value ?? "",
+  );
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState(
+    dashboard.frontDeskOptions[0]?.value ?? "",
+  );
+  const selectedCustomer =
+    dashboard.customerOptions.find((o) => o.value === selectedCustomerId) ??
+    null;
+  const selectedEmployee =
+    dashboard.frontDeskOptions.find((o) => o.value === selectedEmployeeId) ??
+    null;
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-6 py-8">
@@ -77,33 +96,78 @@ export function HotelDashboard({
             hotel management.
           </p>
         </div>
-        <div className="grid w-full gap-2 sm:w-56">
-          <Label className="text-xs uppercase tracking-wide text-muted-foreground">
-            Active view
-          </Label>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                className="w-full justify-between bg-background text-left font-normal"
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-end">
+          {activeView === "customer" ? (
+            <div className="grid w-full min-w-0 gap-2 sm:w-56">
+              <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+                Acting as customer
+              </Label>
+              <Select
+                value={selectedCustomerId}
+                onValueChange={setSelectedCustomerId}
               >
-                <span>
-                  {activeView === "customer"
-                    ? "Customer view"
-                    : "Employee view"}
-                </span>
-                <ChevronDown className="size-4 text-muted-foreground" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" side="bottom" sideOffset={6}>
-              <DropdownMenuItem onSelect={() => setActiveView("customer")}>
-                Customer view
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setActiveView("employee")}>
-                Employee view
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <SelectTrigger className="w-full min-w-0 overflow-hidden">
+                  <SelectValue placeholder="Select customer" />
+                </SelectTrigger>
+                <SelectContent>
+                  {dashboard.customerOptions.map((customer) => (
+                    <SelectItem key={customer.value} value={customer.value}>
+                      {customer.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : (
+            <div className="grid w-full min-w-0 gap-2 sm:w-56">
+              <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+                Acting as employee
+              </Label>
+              <Select
+                value={selectedEmployeeId}
+                onValueChange={setSelectedEmployeeId}
+              >
+                <SelectTrigger className="w-full min-w-0 overflow-hidden">
+                  <SelectValue placeholder="Select employee" />
+                </SelectTrigger>
+                <SelectContent>
+                  {dashboard.frontDeskOptions.map((employee) => (
+                    <SelectItem key={employee.value} value={employee.value}>
+                      {employee.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          <div className="grid w-full min-w-0 gap-2 sm:w-56">
+            <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+              Active view
+            </Label>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-between bg-background text-left font-normal"
+                >
+                  <span>
+                    {activeView === "customer"
+                      ? "Customer view"
+                      : "Employee view"}
+                  </span>
+                  <ChevronDown className="size-4 text-muted-foreground" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" side="bottom" sideOffset={6}>
+                <DropdownMenuItem onSelect={() => setActiveView("customer")}>
+                  Customer view
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setActiveView("employee")}>
+                  Employee view
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </div>
       {activeView === "customer" ? (
@@ -116,7 +180,7 @@ export function HotelDashboard({
           <CustomerSearch
             chains={dashboard.chains}
             areas={areas}
-            customers={dashboard.customerOptions}
+            selectedCustomer={selectedCustomer}
             initialRooms={initialRooms}
             activeBookings={dashboard.activeBookings}
           />
@@ -128,7 +192,10 @@ export function HotelDashboard({
             title="Employee operations"
             description="Access front desk actions, manage records, and review reporting views."
           />
-          <OperationsPanel dashboard={dashboard} />
+          <OperationsPanel
+            dashboard={dashboard}
+            selectedEmployee={selectedEmployee}
+          />
           <Tabs defaultValue="customers" className="grid gap-4">
             <TabsList className="w-full justify-start">
               <TabsTrigger value="customers">Customers</TabsTrigger>
@@ -155,7 +222,10 @@ export function HotelDashboard({
               <ReportsSection dashboard={dashboard} />
             </TabsContent>
             <TabsContent value="bookings">
-              <ActiveBookingsSection dashboard={dashboard} />
+              <ActiveBookingsSection
+                dashboard={dashboard}
+                selectedEmployee={selectedEmployee}
+              />
             </TabsContent>
             <TabsContent value="rentings">
               <OngoingRentingsSection dashboard={dashboard} />
